@@ -1,0 +1,454 @@
+#include <iostream>
+using namespace std;
+
+
+const int wiersze = 4;
+const int kolumny = 4;
+
+
+char board[wiersze][kolumny] = 
+{
+    {'c', 'c', 'c', 'c'},
+    {' ', ' ', ' ', ' '},
+    {' ', ' ', ' ', ' '},
+    {'b', 'b', 'b', 'b'}
+};
+
+
+void wyswietlPlansze() 
+{
+    for (int i = wiersze; i > 0; i--) 
+    {
+        cout << i << " |";
+        for (int j = 0; j < kolumny; j++) 
+        {
+            cout << " " << board[wiersze - i][j] << " |";
+        }
+        cout << endl;
+    }
+    cout << "    A   B   C   D" << endl;
+}
+
+
+int kind(char col) 
+{
+    return col - 'A';
+}
+
+
+bool bicie(int pocz_wiersz, int pocz_kolumna, int konc_wiersz, int konc_kolumna, char obecna_tura)
+{
+    if (obecna_tura == 'b')
+    {
+        if (abs(pocz_wiersz - konc_wiersz) == 3 && pocz_kolumna == konc_kolumna)
+        {
+            
+            if (board[konc_wiersz][konc_kolumna] == 'c')
+            {
+                if (pocz_wiersz == 0)
+                {
+                    if (board[pocz_wiersz + 1][pocz_kolumna] == 'b')
+                    {
+                        return true;
+                    }
+                }
+                else if (pocz_wiersz == 3)
+                {
+                    if (board[pocz_wiersz - 1][pocz_kolumna] == 'b')
+                    {
+                        return true;
+                    }
+                }
+
+            }
+        }
+        else if (abs(pocz_kolumna - konc_kolumna) == 3 && pocz_wiersz == konc_wiersz)
+        {
+            if (board[konc_wiersz][konc_kolumna] == 'c')
+            {
+                if (pocz_kolumna == 0)
+                {
+                    if (board[pocz_wiersz][pocz_kolumna + 1] == 'b')
+                    {
+                        return true;
+                    }
+                }
+                else if (pocz_kolumna == 3)
+                {
+                    if (board[pocz_wiersz][pocz_kolumna - 1] == 'b')
+                    {
+                        return true;
+                    }
+                }
+
+            }
+        }
+    }
+    if (obecna_tura == 'c')
+    {
+        if (abs(pocz_wiersz - konc_wiersz) == 3 && pocz_kolumna == konc_kolumna)
+        {
+            if (board[konc_wiersz][konc_kolumna] == 'b')
+            {
+                if (pocz_wiersz == 0)
+                {
+                    if (board[pocz_wiersz + 1][pocz_kolumna] == 'c')
+                    {
+                        return true;
+                    }
+                }
+                else if (pocz_wiersz == 3)
+                {
+                    if (board[pocz_wiersz - 1][pocz_kolumna] == 'c')
+                    {
+                        return true;
+                    }
+                }
+                                 
+            }
+        }
+        if (abs(pocz_kolumna - konc_kolumna) == 3 && pocz_wiersz == konc_wiersz)
+        {
+            if (board[konc_wiersz][konc_kolumna] == 'b')
+            {
+                if (pocz_kolumna == 0)
+                {
+                    if (board[pocz_wiersz][pocz_kolumna + 1] == 'c')
+                    {
+                        return true;
+                    }
+                }
+                else if (pocz_kolumna == 3)
+                {
+                    if (board[pocz_wiersz][pocz_kolumna - 1] == 'c')
+                    {
+                        return true;
+                    }
+                }
+
+            }
+        }
+    }
+    return false;
+
+}
+
+bool czyPoprawny(int pocz_wiersz, int pocz_kolumna, int konc_wiersz, int konc_kolumna, char obecna_tura) 
+{
+    if (konc_wiersz < 0 || konc_wiersz >= wiersze || konc_kolumna < 0 || konc_kolumna >= kolumny)
+    {
+        return false;
+    }
+
+
+    if (!((abs(pocz_wiersz - konc_wiersz) == 1 && pocz_kolumna == konc_kolumna) || (abs(pocz_kolumna - konc_kolumna) == 1 && pocz_wiersz == konc_wiersz)))
+    {
+        if (bicie(pocz_wiersz,pocz_kolumna,konc_wiersz,konc_kolumna,obecna_tura))
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    
+   
+
+    if (board[pocz_wiersz][pocz_kolumna] != obecna_tura)
+    {
+        return false;
+    }
+
+    if (board[konc_wiersz][konc_kolumna] == obecna_tura)
+    {
+        return false;
+    }
+    if (obecna_tura == 'c')
+    {
+        if (board[konc_wiersz][konc_kolumna] == 'b')
+        {
+            return false;
+        }
+    }
+    else if (obecna_tura == 'b')
+    {
+        if (board[konc_wiersz][konc_kolumna] == 'c')
+        {
+            return false;
+        }
+    }
+
+  
+  
+  
+
+    return true;
+}
+
+
+
+
+
+
+void ruch(int pocz_wiersz, int pocz_kolumna, int konc_wiersz, int konc_kolumna,char obecna_tura)
+{
+     if (czyPoprawny(pocz_wiersz, pocz_kolumna, konc_wiersz, konc_kolumna, obecna_tura))
+     {
+         board[konc_wiersz][konc_kolumna] = board[pocz_wiersz][pocz_kolumna];
+         board[pocz_wiersz][pocz_kolumna] = ' ';
+     }
+}
+
+
+bool sprawdzWygrana(char obecna_tura)
+{
+    int licz_b = 0;
+    int licz_c = 0;
+    bool ruch_b = false;
+    bool ruch_c = false;
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            if (board[i][j] == 'b')
+            {
+                licz_b++;
+                if (czyPoprawny(i, j, i - 1, j, 'b'))
+                {
+                    ruch_b = true;
+
+                    
+                }
+                else if (czyPoprawny(i, j, i+1, j , 'b'))
+                {
+                    
+
+                    ruch_b = true;;
+                }
+                else if (czyPoprawny(i, j, i, j + 1, 'b'))
+                {
+                    
+
+                    ruch_b = true;
+                }
+                else if (czyPoprawny(i, j, i , j-1, 'b'))
+                {
+                    
+
+                    ruch_b = true;
+                }
+
+            }
+        }
+    }
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            if (board[i][j] == 'c')
+            {
+                licz_c++;
+                if (czyPoprawny(i, j, i-1, j, 'c'))
+                {
+
+
+                    ruch_c = true;
+                }
+                else if (czyPoprawny(i, j, i+1, j, 'c'))
+                {
+
+
+                    ruch_c = true;
+                }
+                else if (czyPoprawny(i, j, i, j + 1, 'c'))
+                {
+
+
+                    ruch_c = true;
+                }
+                else if (czyPoprawny(i, j, i, j-1, 'c'))
+                {
+
+
+                    ruch_c = true;
+                }
+
+            }
+        }
+    }
+    if (licz_b == 0 || ruch_b == false)
+    {
+        cout << "Koniec gry wygrywaja czarne"<< endl;
+        return true;
+    }
+    if (licz_c == 0 || ruch_c == false)
+    {
+        cout << "Koniec gry wygrywaja biale"<< endl;
+        return true;
+    }
+
+    return false;
+
+
+
+}
+
+
+void autoB()
+{
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            if (board[i][j] == 'b')
+            {
+                if (i == 0 || i == 3 || j == 0 || j == 3)
+                {
+                    if (i == 0)
+                    {
+                        if (bicie(i, j, i + 3, j, 'b') && czyPoprawny(i, j, i + 3, j, 'b'))
+                        {
+                            ruch(i, j, i + 3, j, 'b');
+
+                            return;
+                        }
+                    }
+                    if (i == 3)
+                    {
+                        if (bicie(i, j, i - 3, j, 'b') && czyPoprawny(i, j, i - 3, j, 'b'))
+                        {
+                            ruch(i, j, i - 3, j, 'b');
+
+                            return;
+                        }
+                    }
+                    if (j == 0)
+                    {
+                        if (bicie(i, j, i, j + 3, 'b') && czyPoprawny(i, j, i, j + 3, 'b'))
+                        {
+                            ruch(i, j, i, j + 3, 'b');
+
+                            return;
+                        }
+                    }
+                    if (j == 3)
+                    {
+                        if (bicie(i, j, i, j - 3, 'b') && czyPoprawny(i, j, i, j - 3, 'b'))
+                        {
+                            ruch(i, j, i, j - 3, 'b');
+
+                            return;
+                        }
+                    }
+                }
+
+            }
+        }
+    }
+
+
+
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            if (board[i][j] == 'b')
+            {
+
+                if (czyPoprawny(i, j, i - 1, j, 'b'))
+                {
+                    ruch(i, j, i - 1, j, 'b');
+
+                    return;
+                }
+                else if (czyPoprawny(i, j, i, j - 1, 'b'))
+                {
+                    ruch(i, j, i, j - 1, 'b');
+
+                    return;
+                }
+                else if (czyPoprawny(i, j, i, j + 1, 'b'))
+                {
+                    ruch(i, j, i, j + 1, 'b');
+
+                    return;
+                }
+                else if (czyPoprawny(i, j, i + 1, j, 'b'))
+                {
+                    ruch(i, j, i + 1, j, 'b');
+
+                    return;
+                }
+
+            }
+        }
+    }
+}
+
+
+
+int main()
+{
+    char imie_b[30];
+    char imie_c[30];
+    char obecna_tura = 'b'; 
+    cout << "Podaj imie pierwszego gracza : ";
+    cin >> imie_b;
+    cout << "Podaj imie drugiego gracza : ";
+    cin >> imie_c;
+
+    while (true)
+    {
+        wyswietlPlansze();
+
+        if (sprawdzWygrana(obecna_tura))
+        {
+            break;
+        }
+
+        if (obecna_tura == 'b')
+        {
+            cout << "Tura gracza" <<" " << imie_b <<" " << "'b'" << endl;
+            autoB(); 
+        }
+        else
+        {
+            cout << "Tura gracza" << " " << imie_c << " " << "'c'" << endl;
+            cout << "Podaj poczatkowa pozycje: ";
+            char pocz[3], konc[3];
+            cin >> pocz;
+
+            cout << "Podaj koncowa pozycje: ";
+            cin >> konc;
+
+            int pocz_wiersz = wiersze - (pocz[0] - '1') - 1;
+            int pocz_kolumna = kind(pocz[1]);
+            int konc_wiersz = wiersze - (konc[0] - '1') - 1;
+            int konc_kolumna = kind(konc[1]);
+
+            if (!czyPoprawny(pocz_wiersz, pocz_kolumna, konc_wiersz, konc_kolumna, obecna_tura))
+            {
+                cout << "Nieporpawny ruch" << endl;
+                continue;
+            }
+
+            ruch(pocz_wiersz, pocz_kolumna, konc_wiersz, konc_kolumna, obecna_tura);
+           
+        }
+
+        if (obecna_tura == 'b')
+        {
+            obecna_tura = 'c';
+        }
+        else
+        {
+            obecna_tura = 'b';
+        }
+
+    }
+
+    cout << board[0+3][0];
+    return 0;
+
+}
